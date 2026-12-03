@@ -254,7 +254,7 @@ function dsEigenSetzen(i) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (typeof ANSICHT !== 'undefined' && ANSICHT) return;
+    if (typeof ANSICHT !== 'undefined' && ANSICHT && ANSICHT !== 'werkstatt') return;
     eigenKastenEinrichten();
     const bw = document.getElementById('bw-eigene');
     if (bw) {

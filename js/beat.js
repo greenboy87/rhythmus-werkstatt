@@ -673,7 +673,7 @@ function bwRide(ctx, zeit, ziel, staerke) {
     q.connect(g); g.connect(ziel);
     q.start(zeit);
 }
-document.addEventListener('DOMContentLoaded', () => { if (typeof ANSICHT === 'undefined' || !ANSICHT) bwRideHolen(); });
+document.addEventListener('DOMContentLoaded', () => { if (typeof ANSICHT === 'undefined' || !ANSICHT || ANSICHT === 'werkstatt') bwRideHolen(); });
 function bwBecken(ctx, zeit, ziel, art, staerke) {
     if (art === 'ride') { bwRide(ctx, zeit, ziel, staerke); return; }
     const P = {
@@ -2023,6 +2023,6 @@ function bwEinrichten() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (ANSICHT) return;   // Einbett-Ansichten zeigen nur die Rhythmus-Uebung
+    if (ANSICHT && ANSICHT !== 'werkstatt') return;   // Einbett-Ansichten zeigen nur die Rhythmus-Uebung (?ansicht=werkstatt: alles)
     bwEinrichten();
 });

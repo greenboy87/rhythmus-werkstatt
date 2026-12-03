@@ -1113,6 +1113,6 @@ function dsEinrichten() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (ANSICHT) return;   // Einbett-Ansichten zeigen nur die Rhythmus-Uebung
+    if (ANSICHT && ANSICHT !== 'werkstatt') return;   // Einbett-Ansichten zeigen nur die Rhythmus-Uebung (?ansicht=werkstatt: alles)
     dsEinrichten();
 });
