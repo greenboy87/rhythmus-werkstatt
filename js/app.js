@@ -951,6 +951,14 @@ function einbettungMelden() {
             if (klingt && document.visibilityState === 'visible') an({ typ: 'rw-aktiv' });
         }, 20000);
     }
+    if (ANSICHT === 'werkstatt' && EINGEBETTET && /(?:^#|&)[bd]=/.test(location.hash)) {
+        // Beat- oder Drumset-Link von einer anderen Seite (z. B. Beat Vault): gleich zum Beat springen,
+        // der Bearbeiten-Bereich darueber ist dort nicht wichtig. Nur innerhalb des Rahmens scrollen.
+        const karte = document.getElementById(/(?:^#|&)b=/.test(location.hash) ? 'bw-anzeige-karte' : 'ds-anzeige-karte');
+        const springen = () => { if (karte && karte.offsetParent) { const kopf = document.querySelector('.kopfzeile'); const oben = kopf && getComputedStyle(kopf).position !== 'static' ? kopf.getBoundingClientRect().height : 0; window.scrollTo(0, karte.getBoundingClientRect().top + window.scrollY - oben - 8); } };
+        if (document.readyState === 'complete') setTimeout(springen, 150);
+        else window.addEventListener('load', () => setTimeout(springen, 150), { once: true });
+    }
     if (ANSICHT === 'spiele' || ANSICHT === 'werkstatt') {
         // Klicks im Rahmen erreichen die einbettende Seite nicht - sie soll trotzdem wissen, dass geuebt wird
         let zuletztAktiv = 0;
