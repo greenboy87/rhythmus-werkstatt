@@ -76,7 +76,7 @@ const DS_SILBEN = { 4: ['', 'e', '+', 'e'], 3: ['', 'ta', 'ti'], 6: ['', 'ta', '
 
 /* ---------- Zustand ---------- */
 const DS_SCHLUESSEL = 'rw-drumset';
-const DS_TAKTE_MAX = 8;
+const DS_TAKTE_MAX = 24;
 const DS_SCHLAEGE_MAX = 12;
 const ds = {
     titel: '', takte: 2, schlaege: 4, bpm: 90,

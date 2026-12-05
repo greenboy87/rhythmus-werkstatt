@@ -160,7 +160,7 @@ function linkBauen(x) {
    Drumset: Platz = Rasterstellen mit "." getrennt (3, 4 oder 6 Teile =
    Raster), je Stelle die Instrument-Buchstaben (DRUM_LINK_INST).
    ============================================================ */
-const LINK_TAKTE_MAX = 8, LINK_SCHLAEGE_MAX = 12;
+const LINK_TAKTE_MAX = 24, LINK_SCHLAEGE_MAX = 12;
 const BEAT_LINK_INST = { crash: 'c', hh: 'h', ho: 'o', ride: 'r', s: 's', b: 'b', g: 'g' };
 const DRUM_LINK_INST = { crash: 'c', hh: 'h', ho: 'o', ride: 'r', s: 's', t1: '1', t2: '2', t3: '3', b: 'b' };
 const BEAT_LINK_STANDARD = {
