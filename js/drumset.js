@@ -968,6 +968,69 @@ function dsBeatAnhaengen() {
         (anzahl < bis - von + 1 ? ` – mehr als ${DS_TAKTE_MAX} Takte gehen nicht, der Rest fehlt.` : '.') + ' Strg+Z macht es rückgängig.', 'success');
 }
 
+/* Rhythmus -> Drumset: die Takte der Rhythmus-Werkstatt (mit Loop-Bereich
+   nur diese) werden wie beim Beat HINTEN angehaengt, auf dem gewaehlten
+   Instrument (Stift, sonst Snare). Jede Zaehlzeit bekommt das Raster, in das
+   ihre Einsaetze passen (Sechzehntel, Triole, Sextole); lange Noten zaehlen
+   nur mit ihrem Einsatz, Akzente gibt es im Drumset nicht. So kommen auch
+   gespeicherte Blaetter, Links und Dateien ins Drumset: erst in der
+   Rhythmus-Werkstatt oeffnen, dann anhaengen. */
+function dsRhythmusAnhaengen() {
+    const stueck = editor.stueck();
+    const S = taktSoll(stueck.zeichen);
+    if (Math.abs(S - Math.round(S)) > 1e-6) {
+        zeigeToast(`${stueck.zeichen}-Takt geht im Drumset nicht – dort zählen nur ganze Viertel.`, 'danger');
+        return;
+    }
+    const inhalt = ds.plaetze.slice(0, dsPlaetze()).some(Boolean);
+    if (inhalt && dsS() !== S) {
+        zeigeToast(`Taktart passt nicht: Rhythmus ${S}/4, Drumset ${dsS()}/4 – erst im Drumset umstellen.`, 'danger');
+        return;
+    }
+    let von = 0, bis = stueck.takte.length - 1;
+    if (typeof loopAuswahl !== 'undefined' && loopAuswahl) { von = loopAuswahl.von; bis = loopAuswahl.bis; }
+    const quelle = stueck.takte.slice(von, bis + 1);
+    if (!quelle.some(t => t.bausteine.length)) { zeigeToast('In der Rhythmus-Werkstatt steht noch nichts.', 'danger'); return; }
+    const inst = DS[ds.stift] ? ds.stift : 's';
+    // Erst alles umrechnen - passt ein Takt nicht, bleibt das Drumset unberuehrt
+    const neu = [];
+    for (let t = 0; t < quelle.length; t++) {
+        const schlaege = Array.from({ length: S }, () => []);
+        let v = 0;
+        quelle[t].bausteine.forEach(b => b.teile.forEach(teil => {
+            const schlag = Math.floor(v + 1e-6);
+            if (!teil.p && schlag < S) schlaege[schlag].push(v - schlag);
+            v += teil.d;
+        }));
+        for (let s = 0; s < S; s++) {
+            const rel = schlaege[s];
+            if (!rel.length) { neu.push(null); continue; }
+            const r = [4, 3, 6].find(x => rel.every(w => Math.abs(w * x - Math.round(w * x)) < 0.01));
+            if (!r) {
+                zeigeToast(`Takt ${von + t + 1}, Zählzeit ${s + 1}: diesen Rhythmus kann das Drumset nicht schreiben (nur Sechzehntel, Triolen, Sextolen).`, 'danger');
+                return;
+            }
+            const p = dsLeer(r);
+            rel.forEach(w => { p.n[Math.round(w * r)] = [inst]; });
+            neu.push(p);
+        }
+    }
+    const start = inhalt ? ds.takte : 0;
+    const frei = DS_TAKTE_MAX - start;
+    if (frei <= 0) { zeigeToast(`Das Drumset hat schon ${DS_TAKTE_MAX} Takte – mehr gehen nicht.`, 'danger'); return; }
+    const anzahl = Math.min(quelle.length, frei);
+    if (!inhalt) { ds.schlaege = S; dsTaktartEigen = ![4, 3, 2].includes(S); }
+    for (let i = 0; i < anzahl * S; i++) ds.plaetze[start * S + i] = neu[i];
+    ds.takte = start + anzahl;
+    dsLoopAuswahl = null;
+    dsAktiv = start * S;
+    if (typeof reiterZeigen === 'function') reiterZeigen('drumset');
+    dsAenderung();
+    const welche = anzahl === 1 ? `Takt ${start + 1}` : `Takt ${start + 1}–${start + anzahl}`;
+    zeigeToast(`${anzahl === 1 ? 'Ein Takt' : anzahl + ' Takte'} angehängt (${welche}, ${DS[inst].name})` +
+        (anzahl < quelle.length ? ` – mehr als ${DS_TAKTE_MAX} Takte gehen nicht, der Rest fehlt.` : '.') + ' Strg+Z macht es rückgängig.', 'success');
+}
+
 function dsEinrichten() {
     dsLaden();
     if (!ds.plaetze.some(Boolean)) {
@@ -1050,6 +1113,7 @@ function dsEinrichten() {
 
     document.getElementById('ds-abspielen').addEventListener('click', () => DrumSpieler.umschalten());
     document.getElementById('bw-ins-drumset').addEventListener('click', dsBeatAnhaengen);
+    document.getElementById('rw-ins-drumset').addEventListener('click', dsRhythmusAnhaengen);
     const titel = document.getElementById('ds-titel');
     titel.value = ds.titel;
     titel.addEventListener('input', () => { ds.titel = titel.value.slice(0, 80); dsSpeichern(); });
