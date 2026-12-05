@@ -27,6 +27,16 @@ const RHYTHMUS_BAUSTEINE = [
        "triole"-Feld sagt dem Zeichner, welche Klammerzahl ueber den Balken
        gehoert; die Balkenbreite fuer diese Dauern steht eigens in VORSCHUB. */
     { code: 'A3',   dauer: 1,   wort: 'Achteltriole (3 in der Zeit von 2)', triole: 3, teile: [{ d: 1 / 3 }, { d: 1 / 3 }, { d: 1 / 3 }] },
+    /* Triolen-Varianten (Achteltriole mit Viertel oder Pause, Vierteltriole).
+       w = geschriebener Wert wie bei eigenen Bausteinen - daran erkennt der
+       Zeichner, dass Zahl/Klammer ueber den ganzen Baustein gehoeren. */
+    { code: 'VA3',  dauer: 1,   wort: 'Triole: Viertel + Achtel', triole: 3, teile: [{ d: 2 / 3, w: 1 }, { d: 1 / 3, w: .5 }] },
+    { code: 'AV3',  dauer: 1,   wort: 'Triole: Achtel + Viertel', triole: 3, teile: [{ d: 1 / 3, w: .5 }, { d: 2 / 3, w: 1 }] },
+    { code: 'pAA3', dauer: 1,   wort: 'Triole: Achtelpause + 2 Achtel', triole: 3, teile: [{ d: 1 / 3, w: .5, p: true }, { d: 1 / 3, w: .5 }, { d: 1 / 3, w: .5 }] },
+    { code: 'ApA3', dauer: 1,   wort: 'Triole: Achtel + Achtelpause + Achtel', triole: 3, teile: [{ d: 1 / 3, w: .5 }, { d: 1 / 3, w: .5, p: true }, { d: 1 / 3, w: .5 }] },
+    { code: 'AAp3', dauer: 1,   wort: 'Triole: 2 Achtel + Achtelpause', triole: 3, teile: [{ d: 1 / 3, w: .5 }, { d: 1 / 3, w: .5 }, { d: 1 / 3, w: .5, p: true }] },
+    { code: 'pV3',  dauer: 1,   wort: 'Triole: Achtelpause + Viertel', triole: 3, teile: [{ d: 1 / 3, w: .5, p: true }, { d: 2 / 3, w: 1 }] },
+    { code: 'V3',   dauer: 2,   wort: 'Vierteltriole (3 Viertel in der Zeit von 2)', triole: 3, teile: [{ d: 2 / 3, w: 1 }, { d: 2 / 3, w: 1 }, { d: 2 / 3, w: 1 }] },
     { code: 'S3',   dauer: .5,  wort: 'Sechzehntel-Triole (3 in der Zeit von 2)', triole: 3, teile: [{ d: 1 / 6 }, { d: 1 / 6 }, { d: 1 / 6 }] },
     { code: 'S6',   dauer: 1,   wort: 'Sechstole (6 in der Zeit von 4)', triole: 6, teile: [{ d: 1 / 6 }, { d: 1 / 6 }, { d: 1 / 6 }, { d: 1 / 6 }, { d: 1 / 6 }, { d: 1 / 6 }] },
     { code: 'A',    dauer: .5,  wort: 'Achtel einzeln', teile: [{ d: .5 }] },
@@ -216,7 +226,9 @@ function taktGrenzen(zeichen) {
    nicht auf "und" schieben, sonst laeuft der Balken in die naechste
    Zaehlzeit. Viertel, Halbe und Pausen duerfen synkopiert stehen. */
 function bausteinPasstAn(b, pos, zeichen) {
-    if (b.teile.every(t => t.d >= 1 - 0.001)) return true;
+    // Vierteltriole: ueber zwei Zaehlzeiten, aber nur auf 1 oder 3 (x/4)
+    if (b.triole && b.dauer >= 2) return pulsWert(zeichen) === 1 && Math.abs(pos % 2) < 0.001;
+    if (b.teile.every(t => (t.w || t.d) >= 1 - 0.001)) return true;
     return !taktGrenzen(zeichen).some(g => g > pos + 0.001 && g < pos + b.dauer - 0.001);
 }
 
@@ -299,7 +311,7 @@ function bausteinTeileZeichnen(baustein, x, tinte, yVersatz, proViertel) {
                     ink(von - 2, bis + 2, H - 1, Y + 7);
                 }
             });
-            if (baustein.triole && !baustein.eigen) {
+            if (baustein.triole && !baustein.teile.some(t => t.w)) {
                 const mitte = (a + b) / 2, zahlY = H - 6;
                 teile.push(`<text x="${mitte}" y="${zahlY}" font-size="11" font-weight="800" text-anchor="middle" font-family="DM Sans, sans-serif" fill="${tinte}">${baustein.triole}</text>`);
                 ink(mitte - 6, mitte + 6, zahlY - 10, zahlY);
@@ -318,7 +330,7 @@ function bausteinTeileZeichnen(baustein, x, tinte, yVersatz, proViertel) {
         const w = t.w || t.d;
         const px = x;
         x += proViertel ? t.d * proViertel : vorschub(t.d);
-        einsaetze.push({ px, d: t.d, pause: !!t.p });
+        einsaetze.push({ px, d: t.d, pause: !!t.p, vt: !!(baustein.triole && baustein.dauer >= 2 && !t.p) });
         if (t.p) {
             if (w >= 2) {
                 // Ganze/halbe Pause haengen mittig im Platz, den sie fuellen -
@@ -380,7 +392,7 @@ function bausteinTeileZeichnen(baustein, x, tinte, yVersatz, proViertel) {
     gruppeAbschliessen();
     // Eigene Tuplets: Zahl ueber dem Balken, wenn genau ein Balken alles
     // umfasst - sonst (Pausen, Viertel, mehrere Gruppen) mit Klammer.
-    if (baustein.triole && baustein.eigen && einsaetze.length) {
+    if (baustein.triole && baustein.teile.some(t => t.w) && einsaetze.length) {
         const ohneKlammer = balkenGruppen === 1 && baustein.teile.every(t => !t.p && (t.w || t.d) <= 0.75);
         const a = einsaetze[0].px, b = einsaetze[einsaetze.length - 1].px + 7;
         const mitte = (a + b) / 2, zahlY = H - 6;
@@ -405,6 +417,9 @@ function bausteinTeileZeichnen(baustein, x, tinte, yVersatz, proViertel) {
    aus einem Einsatz auf der Zaehlzeit bestehen, ohne Luecke dazwischen),
    wechseln sie die Hand - R L R L. Jede solche Folge beginnt wieder mit R,
    also auch nach einer Pause oder einer Halben.
+   Triolen: Folgen Achteltriolen-Schlaege direkt aufeinander, laeuft der
+   Handsatz durch (R L R  L R L), statt jeden Schlag neu mit R zu beginnen.
+   Vierteltriolen wechseln die Hand wie Viertel (R L R).
    Bewusst immer die Viertel als Einheit, auch in /8-Takten (deren Puls dort
    das Achtel ist) - sonst waere in 6/8 jedes Achtel ein eigener Schlag und
    damit R R R R R R.
@@ -420,12 +435,20 @@ function handsatzBerechnen(einsaetze) {
         schlaege.get(schlag).push(i);
     });
     const hand = einsaetze.map(() => null);
-    schlaege.forEach((liste, schlag) => {
+    const rasterJe = new Map(), versatzJe = new Map();
+    [...schlaege.keys()].sort((a, b) => a - b).forEach(schlag => {
+        const liste = schlaege.get(schlag);
         const rel = liste.map(i => einsaetze[i].v - schlag);
         const g = RASTER.find(r => rel.every(w => passt(w, r)));
+        rasterJe.set(schlag, g);
+        // Triolen hintereinander laufen Hand zu Hand weiter: R L R  L R L.
+        // Drei Plaetze je Schlag - der naechste Schlag beginnt deshalb mit L.
+        const triole = (x) => x && Math.abs(x - 1 / 3) < 1e-9;
+        const versatz = triole(g) && triole(rasterJe.get(schlag - 1)) ? versatzJe.get(schlag - 1) + 3 : 0;
+        versatzJe.set(schlag, versatz);
         liste.forEach((i, k) => {
             // Kein Raster passt (krumme Werte): einfach abwechselnd ab R.
-            const platz = g ? Math.round(rel[k] / g) : k;
+            const platz = g ? Math.round(rel[k] / g) + versatz : k;
             hand[i] = platz % 2 === 0 ? 'R' : 'L';
         });
     });
@@ -438,6 +461,13 @@ function handsatzBerechnen(einsaetze) {
         if (!istViertel(schlag) || !istViertel(schlag - 1)) return;
         const vorher = hand[schlaege.get(schlag - 1)[0]];
         hand[schlaege.get(schlag)[0]] = vorher === 'R' ? 'L' : 'R';
+    });
+    // Vierteltriolen wechseln die Hand wie Viertel: R L R
+    let vorherVt = -1;
+    einsaetze.forEach((e, i) => {
+        if (!e.vt) { if (!e.pause) vorherVt = -1; return; }
+        if (vorherVt >= 0 && hand[vorherVt]) hand[i] = hand[vorherVt] === 'R' ? 'L' : 'R';
+        vorherVt = i;
     });
     return hand;
 }
@@ -710,7 +740,7 @@ function stueckAnzeigeHtml(stueck, optionen) {
                 r.treffer.forEach(f => notenFelder.push(`<rect class="noten-feld" data-takt="${index}" data-baustein="${bausteinNr}" data-teil="${f.teil}" x="${f.x0}" y="${f.y0}" width="${f.x1 - f.x0}" height="${f.y1 - f.y0}" fill="transparent"/>`));
                 if (opt.pausenFelder) r.pausenTreffer.forEach(f => notenFelder.push(`<rect class="pausen-feld" data-takt="${index}" data-baustein="${bausteinNr}" data-teil="${f.teil}" x="${f.x0}" y="${f.y0}" width="${f.x1 - f.x0}" height="${f.y1 - f.y0}" fill="transparent"/>`));
                 let v = gelaufen;
-                r.einsaetze.forEach(e => { taktEinsaetze.push({ v, px: e.px, pause: e.pause }); v += e.d; });
+                r.einsaetze.forEach(e => { taktEinsaetze.push({ v, px: e.px, pause: e.pause, vt: e.vt }); v += e.d; });
                 x = r.x;
                 gelaufen += b.dauer;
             });
