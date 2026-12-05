@@ -1098,3 +1098,9 @@ body.vollbild-offen .kopfzeile { z-index: 1; }
 /* Triolen-Bereich unter den binaeren Bausteinen (ein-/ausblendbar) */
 .palette-triolen-kopf { flex-basis: 100%; gap: .4rem; padding-top: .4rem; border-top: 1px dashed var(--rand-schwach); }
 .palette-triolen { flex-basis: 100%; gap: .4rem; }
+
+/* Editor ein-/ausblenden (Schalter oben, js/reiter.js): zu = nur Notenbereich */
+body.editor-zu .editor-bereich { display: none !important; }
+.editor-schalter { gap: .4rem; flex-wrap: nowrap; white-space: nowrap; }
+.editor-schalter .schalter-feld { cursor: pointer; }
+body.ohne-editor-schalter .editor-schalter { display: none; }

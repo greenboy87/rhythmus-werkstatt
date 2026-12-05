@@ -9,8 +9,31 @@ const REITER = {
     drumset:  { main: 'reiter-drumset',  untertitel: 'Snare · Toms · Bassdrum · Becken – Fills schreiben', druck: 'druck-drumset' },
     zaehlen:  { main: 'reiter-zaehlen',  untertitel: 'Zählzeiten & Rhythmus-Diktat – allein oder mit der Klasse' }
 };
+/* Editor ein-/ausblenden: Beim Aufruf (auch ueber einen Link) ist er zu -
+   dann steht gleich der Notenbereich da. Aufgeklappt wird er zum Schreiben.
+   Ist die gewaehlte Werkstatt leer, geht er von selbst auf, sonst saehe man
+   nur ein leeres Blatt. Gilt fuer alle drei Werkstaetten, nicht gemerkt. */
+let aktiverReiter = 'rhythmus';
+function editorOffenSetzen(offen) {
+    document.body.classList.toggle('editor-zu', !offen);
+    const schalter = document.getElementById('opt-editor');
+    if (schalter) schalter.checked = offen;
+}
+function werkstattLeer(name) {
+    if (name === 'rhythmus') return !editor.stueck().takte.some(t => t.bausteine.length);
+    if (name === 'beat') return !['oben', 'unten', 'easy'].some(eb => (beat[eb] || []).some(Boolean));
+    if (name === 'drumset') return !ds.plaetze.some(Boolean);
+    return false;
+}
+function editorPruefen(name) {
+    document.body.classList.toggle('ohne-editor-schalter', name === 'zaehlen');
+    if (document.body.classList.contains('editor-zu') && werkstattLeer(name)) editorOffenSetzen(true);
+}
+
 function reiterZeigen(name, nichtMerken) {
     if (!REITER[name]) name = 'rhythmus';
+    aktiverReiter = name;
+    editorPruefen(name);
     Object.entries(REITER).forEach(([n, r]) => {
         document.getElementById(r.main).classList.toggle('hidden', n !== name);
         // Drucken (⌘P) nimmt das Blatt des offenen Reiters
@@ -43,6 +66,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (ANSICHT === 'zaehlen' || ANSICHT === 'diktat' || ANSICHT === 'spiele') { reiterZeigen('zaehlen', true); return; }
     if (ANSICHT && ANSICHT !== 'werkstatt') return;   // Einbett-Ansichten zeigen nur die Rhythmus-Uebung (?ansicht=werkstatt: alles)
     document.querySelectorAll('[data-reiter]').forEach(b => b.addEventListener('click', () => reiterZeigen(b.dataset.reiter)));
+    editorOffenSetzen(false);
+    document.getElementById('opt-editor').addEventListener('change', (e) => {
+        editorOffenSetzen(e.target.checked);
+        if (e.target.checked) reiterZeigen(aktiverReiter, true);   // Breiten neu messen
+    });
     let start = 'rhythmus';
     try { start = localStorage.getItem(REITER_SCHLUESSEL) || 'rhythmus'; } catch (e) { /* egal */ }
     // Direktlink auf einen Reiter: ?reiter=zaehlen (bzw. beat, drumset)
@@ -54,5 +82,6 @@ document.addEventListener('DOMContentLoaded', () => {
         : /(^|[#&])d=/.test(location.hash) ? 'drumset' : null;
     start = linkReiter() || start;
     if (start !== 'rhythmus') reiterZeigen(start);
+    else editorPruefen('rhythmus');
     window.addEventListener('hashchange', () => { if (linkReiter()) reiterZeigen(linkReiter()); });
 });

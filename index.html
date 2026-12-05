@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="css/stil.css?v=99">
-<link rel="stylesheet" href="css/druck.css?v=99">
+<link rel="stylesheet" href="css/stil.css?v=100">
+<link rel="stylesheet" href="css/druck.css?v=100">
 </head>
 <body>
 
@@ -21,6 +21,13 @@
         <button type="button" class="reiter-knopf" role="tab" aria-selected="false" data-reiter="drumset"><i class="fa-solid fa-drum-steelpan"></i> Drumset-Werkstatt</button>
         <button type="button" class="reiter-knopf" role="tab" aria-selected="false" data-reiter="zaehlen"><i class="fa-solid fa-gamepad"></i> Spiele</button>
     </nav>
+    <span class="leiste editor-schalter" title="Editor ein- und ausblenden - zum Anschauen, Abspielen und Üben reicht der Notenbereich, zum Schreiben den Editor aufklappen">
+        <label class="schalter">
+            <input type="checkbox" id="opt-editor">
+            <span class="schalter-schieber"></span>
+        </label>
+        <label class="schalter-feld" for="opt-editor"><i class="fa-solid fa-pen"></i> Editor</label>
+    </span>
     <span class="untertitel" id="kopf-untertitel">Takte bauen · vorklatschen · einüben</span>
     <span class="fuellt"></span>
     <button type="button" class="btn uebe-metronom-knopf" id="uebe-metronom-knopf" aria-expanded="false" aria-controls="uebe-metronom" title="Metronom zum Üben öffnen - mit Drehrad, Tap, Taktart und Übungen"><i class="fa-solid fa-stopwatch"></i> Metronom</button>
@@ -31,7 +38,7 @@
 
 <main id="reiter-rhythmus">
     <!-- ---------- Takt bauen ---------- -->
-    <section class="karte nicht-in-uebung">
+    <section class="karte nicht-in-uebung editor-bereich">
         <div class="leiste" style="justify-content: space-between; margin-bottom:.8rem;">
             <h2 style="font-size:1rem;">Rhythmus eintragen</h2>
             <div class="leiste">
@@ -106,7 +113,7 @@
     </section>
 
     <!-- ---------- Uebung erzeugen: eingeklappt, bis gebraucht ---------- -->
-    <details class="karte nicht-in-uebung">
+    <details class="karte nicht-in-uebung editor-bereich">
         <summary>Übung erzeugen</summary>
         <p style="font-size:.78rem; color:var(--text-gedaempft); margin:.6rem 0;">
             Bausteine antippen, die gewürfelt werden dürfen, Taktzahl einstellen, dann erzeugen -
@@ -249,7 +256,7 @@
 
 <!-- ============ Beat-Werkstatt (eigener Reiter, js/beat.js) ============ -->
 <main id="reiter-beat" class="hidden nicht-in-uebung">
-    <section class="karte">
+    <section class="karte editor-bereich">
         <div class="leiste" style="justify-content: space-between; margin-bottom:.8rem;">
             <h2 style="font-size:1rem;">Beat bauen</h2>
             <div class="leiste">
@@ -423,7 +430,7 @@
 
 <!-- ============ Drumset-Werkstatt: ganzes Schlagzeug, zuerst Fills (js/drumset.js) ============ -->
 <main id="reiter-drumset" class="hidden nicht-in-uebung">
-    <section class="karte">
+    <section class="karte editor-bereich">
         <div class="leiste" style="justify-content: space-between; margin-bottom:.8rem;">
             <h2 style="font-size:1rem;">Fill schreiben</h2>
             <button type="button" class="btn" id="ds-farbe" title="Becken, Snare, Toms und Bassdrum in eigenen Farben zeigen oder alles schwarz-weiß"><i class="fa-solid fa-palette"></i> Farbe an</button>
@@ -755,27 +762,27 @@
 
 <div id="toast-bereich"></div>
 
-<script src="js/version.js?v=99"></script>
-<script src="js/noten.js?v=99"></script>
-<script src="js/editor.js?v=99"></script>
-<script src="js/audio.js?v=99"></script>
-<script src="js/vollbild.js?v=99"></script>
-<script src="js/uebemetronom.js?v=99"></script>
-<script src="js/neu.js?v=99"></script>
-<script src="js/spieler.js?v=99"></script>
-<script src="js/generator.js?v=99"></script>
-<script src="js/link.js?v=99"></script>
-<script src="js/vendor/lame.min.js?v=99"></script>
-<script src="js/export.js?v=99"></script>
-<script src="js/pdf.js?v=99"></script>
-<script src="js/druckvorschau.js?v=99"></script>
-<script src="js/app.js?v=99"></script>
-<script src="js/beat.js?v=99"></script>
-<script src="js/drumset.js?v=99"></script>
-<script src="js/eigene.js?v=99"></script>
-<script src="js/zaehlkern.js?v=99"></script>
-<script src="js/zaehlspiel.js?v=99"></script>
-<script src="js/spiele.js?v=99"></script>
-<script src="js/reiter.js?v=99"></script>
+<script src="js/version.js?v=100"></script>
+<script src="js/noten.js?v=100"></script>
+<script src="js/editor.js?v=100"></script>
+<script src="js/audio.js?v=100"></script>
+<script src="js/vollbild.js?v=100"></script>
+<script src="js/uebemetronom.js?v=100"></script>
+<script src="js/neu.js?v=100"></script>
+<script src="js/spieler.js?v=100"></script>
+<script src="js/generator.js?v=100"></script>
+<script src="js/link.js?v=100"></script>
+<script src="js/vendor/lame.min.js?v=100"></script>
+<script src="js/export.js?v=100"></script>
+<script src="js/pdf.js?v=100"></script>
+<script src="js/druckvorschau.js?v=100"></script>
+<script src="js/app.js?v=100"></script>
+<script src="js/beat.js?v=100"></script>
+<script src="js/drumset.js?v=100"></script>
+<script src="js/eigene.js?v=100"></script>
+<script src="js/zaehlkern.js?v=100"></script>
+<script src="js/zaehlspiel.js?v=100"></script>
+<script src="js/spiele.js?v=100"></script>
+<script src="js/reiter.js?v=100"></script>
 </body>
 </html>
