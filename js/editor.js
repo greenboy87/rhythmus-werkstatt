@@ -158,19 +158,44 @@ function rhythmusEditor(wurzel, paletteWurzel, zeichenStart, erlaubt) {
     /* Palette: eingebaute Bausteine, dahinter die eigenen (eigene.js) -
        bei einer festen Auswahl (erlaubt) nur, was darin steht. Neu zeichnen,
        sobald sich die eigenen aendern (paletteZeichnen). */
+    /* Triolen stehen in einem eigenen Bereich unter den binaeren Bausteinen,
+       ein- und ausblendbar (Schalter, gemerkt in rw-triolen-zeigen) - sonst
+       wird die Palette zu voll. Bei fester Auswahl (erlaubt) alles in einer
+       Reihe, ohne Schalter. */
+    const TRIOLEN_SCHLUESSEL = 'rw-triolen-zeigen';
+    function triolenZeigen() { try { return localStorage.getItem(TRIOLEN_SCHLUESSEL) === '1'; } catch (e) { return false; } }
+    function paletteKnopf(b, ziel) {
+        const knopf = document.createElement('button');
+        knopf.type = 'button';
+        knopf.className = 'palette-baustein' + (b.eigen ? ' palette-eigen' : '');
+        knopf.title = b.wort;
+        knopf.innerHTML = bausteinSvg(b);
+        ziehenEinrichten(knopf, b);
+        ziel.appendChild(knopf);
+    }
     function paletteZeichnen() {
         if (!paletteWurzel) return;
         paletteWurzel.innerHTML = '';
-        RHYTHMUS_BAUSTEINE.concat(typeof eigeneBausteine === 'function' ? eigeneBausteine() : [])
-            .filter(b => !erlaubt || erlaubt.includes(b.code)).forEach(b => {
-                const knopf = document.createElement('button');
-                knopf.type = 'button';
-                knopf.className = 'palette-baustein' + (b.eigen ? ' palette-eigen' : '');
-                knopf.title = b.wort;
-                knopf.innerHTML = bausteinSvg(b);
-                ziehenEinrichten(knopf, b);
-                paletteWurzel.appendChild(knopf);
-            });
+        const alle = RHYTHMUS_BAUSTEINE.concat(typeof eigeneBausteine === 'function' ? eigeneBausteine() : [])
+            .filter(b => !erlaubt || erlaubt.includes(b.code));
+        if (erlaubt) { alle.forEach(b => paletteKnopf(b, paletteWurzel)); return; }
+        alle.filter(b => !(b.triole && !b.eigen)).forEach(b => paletteKnopf(b, paletteWurzel));
+        const kopf = document.createElement('div');
+        kopf.className = 'leiste palette-triolen-kopf';
+        kopf.innerHTML = '<label class="schalter"><input type="checkbox" id="opt-triolen"><span class="schalter-schieber"></span></label>' +
+            '<span class="schalter-feld">Triolen</span>';
+        const schalter = kopf.querySelector('input');
+        schalter.checked = triolenZeigen();
+        schalter.addEventListener('change', () => {
+            try { localStorage.setItem(TRIOLEN_SCHLUESSEL, schalter.checked ? '1' : '0'); } catch (e) { /* privates Fenster */ }
+            paletteZeichnen();
+        });
+        paletteWurzel.appendChild(kopf);
+        if (!schalter.checked) return;
+        const bereich = document.createElement('div');
+        bereich.className = 'leiste palette-triolen';
+        alle.filter(b => b.triole && !b.eigen).forEach(b => paletteKnopf(b, bereich));
+        paletteWurzel.appendChild(bereich);
     }
     paletteZeichnen();
 

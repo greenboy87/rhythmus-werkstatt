@@ -1094,3 +1094,7 @@ body.vollbild-offen .kopfzeile { z-index: 1; }
 .anzeige-karte:not(.vollbild):not(:fullscreen) #anzeige > .anzeige-hinweis { justify-self: center; }
 .anzeige-karte:not(.vollbild):not(:fullscreen) .anzeige-system,
 .anzeige-karte:not(.vollbild):not(:fullscreen) .bw-system { margin-left: 0; margin-right: 0; }
+
+/* Triolen-Bereich unter den binaeren Bausteinen (ein-/ausblendbar) */
+.palette-triolen-kopf { flex-basis: 100%; gap: .4rem; padding-top: .4rem; border-top: 1px dashed var(--rand-schwach); }
+.palette-triolen { flex-basis: 100%; gap: .4rem; }
