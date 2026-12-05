@@ -66,6 +66,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (ANSICHT === 'zaehlen' || ANSICHT === 'diktat' || ANSICHT === 'spiele') { reiterZeigen('zaehlen', true); return; }
     if (ANSICHT && ANSICHT !== 'werkstatt') return;   // Einbett-Ansichten zeigen nur die Rhythmus-Uebung (?ansicht=werkstatt: alles)
     document.querySelectorAll('[data-reiter]').forEach(b => b.addEventListener('click', () => reiterZeigen(b.dataset.reiter)));
+    // Blatt laden im Notenbereich: Spiegel der Auswahl im Editor - gleiche
+    // Liste, und Waehlen loest genau dasselbe Laden aus wie dort.
+    document.querySelectorAll('.blatt-wahl-spiegel').forEach(spiegel => {
+        const original = document.getElementById(spiegel.dataset.spiegel);
+        if (!original) return;
+        const abgleichen = () => { spiegel.innerHTML = original.innerHTML; spiegel.value = ''; };
+        abgleichen();
+        new MutationObserver(abgleichen).observe(original, { childList: true });
+        ['pointerdown', 'focus'].forEach(ev => spiegel.addEventListener(ev, () => { if (spiegel.options.length !== original.options.length) abgleichen(); }));
+        spiegel.addEventListener('change', () => {
+            if (!spiegel.value) return;
+            original.value = spiegel.value;
+            original.dispatchEvent(new Event('change'));
+            spiegel.value = '';
+        });
+    });
     editorOffenSetzen(false);
     document.getElementById('opt-editor').addEventListener('change', (e) => {
         editorOffenSetzen(e.target.checked);

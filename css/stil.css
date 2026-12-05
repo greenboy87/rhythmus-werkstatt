@@ -1104,3 +1104,7 @@ body.editor-zu .editor-bereich { display: none !important; }
 .editor-schalter { gap: .4rem; flex-wrap: nowrap; white-space: nowrap; }
 .editor-schalter .schalter-feld { cursor: pointer; }
 body.ohne-editor-schalter .editor-schalter { display: none; }
+/* Blatt laden im Notenbereich - nur, solange der Editor zu ist (dort steht sonst das Original) */
+.nur-editor-zu { display: none; }
+body.editor-zu .nur-editor-zu { display: inline-block; }
+.blatt-wahl-spiegel { max-width: 11rem; }

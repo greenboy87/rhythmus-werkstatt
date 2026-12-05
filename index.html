@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="css/stil.css?v=101">
-<link rel="stylesheet" href="css/druck.css?v=101">
+<link rel="stylesheet" href="css/stil.css?v=102">
+<link rel="stylesheet" href="css/druck.css?v=102">
 </head>
 <body>
 
@@ -140,6 +140,7 @@
                 <input type="text" id="druck-titel" placeholder="Titel" aria-label="Titel" style="width:13rem;">
             </label>
             <button type="button" class="btn btn-icon nicht-in-uebung" id="druck-titel-speichern-btn" title="Speichert das aktuelle Blatt unter diesem Titel - wie „Speichern“ oben bei Rhythmus eintragen"><i class="fa-solid fa-floppy-disk"></i></button>
+            <select class="blatt-wahl-spiegel nur-editor-zu nicht-in-uebung" data-spiegel="blatt-wahl" aria-label="Gespeichertes Blatt laden" title="Gespeichertes Blatt laden - auch bei eingeklapptem Editor"><option value="">Blatt laden…</option></select>
             <span class="fuellt" style="flex:1"></span>
             <button type="button" class="btn btn-icon" id="verdecken-btn" title="Notenbild verdecken - erst hören, dann zeigen" aria-label="Verdecken"><i class="fa-solid fa-eye-slash"></i></button>
             <button type="button" class="btn btn-icon" id="vollbild-btn" title="Vollbild: Notenbild groß für den Beamer" aria-label="Vollbild"><i class="fa-solid fa-expand"></i></button>
@@ -344,6 +345,7 @@
                 <input type="text" id="bw-titel" placeholder="Titel" aria-label="Titel" maxlength="80" style="width:13rem;">
             </label>
             <button type="button" class="btn btn-icon bw-nicht-im-vollbild" id="bw-titel-speichern" title="Das Blatt speichern (Name = Titel) - wie „Speichern“ oben"><i class="fa-solid fa-floppy-disk"></i></button>
+            <select class="blatt-wahl-spiegel nur-editor-zu bw-nicht-im-vollbild" data-spiegel="bw-blatt-wahl" aria-label="Gespeichertes Blatt laden" title="Gespeichertes Blatt laden - auch bei eingeklapptem Editor"><option value="">Blatt laden…</option></select>
             <span class="fuellt" style="flex:1"></span>
             <button type="button" class="btn btn-icon" id="bw-verdecken" title="Notenbild verdecken - erst hören, dann zeigen" aria-label="Verdecken"><i class="fa-solid fa-eye-slash"></i></button>
             <button type="button" class="btn btn-icon" id="bw-vollbild" title="Vollbild: Notenbild groß für den Beamer – Leertaste spielt/stoppt auch im Vollbild" aria-label="Vollbild"><i class="fa-solid fa-expand"></i></button>
@@ -488,6 +490,7 @@
                 <input type="text" id="ds-titel" placeholder="Titel" aria-label="Titel" maxlength="80" style="width:13rem;">
             </label>
             <button type="button" class="btn btn-icon bw-nicht-im-vollbild" id="ds-titel-speichern" title="Das Blatt speichern (Name = Titel) - wie „Speichern“ oben"><i class="fa-solid fa-floppy-disk"></i></button>
+            <select class="blatt-wahl-spiegel nur-editor-zu bw-nicht-im-vollbild" data-spiegel="ds-blatt-wahl" aria-label="Gespeichertes Blatt laden" title="Gespeichertes Blatt laden - auch bei eingeklapptem Editor"><option value="">Blatt laden…</option></select>
             <span class="fuellt" style="flex:1"></span>
             <button type="button" class="btn btn-icon" id="ds-verdecken" title="Notenbild verdecken - erst hören, dann zeigen" aria-label="Verdecken"><i class="fa-solid fa-eye-slash"></i></button>
             <button type="button" class="btn btn-icon" id="ds-vollbild" title="Vollbild: Notenbild groß für den Beamer – Leertaste spielt/stoppt auch im Vollbild" aria-label="Vollbild"><i class="fa-solid fa-expand"></i></button>
@@ -762,27 +765,27 @@
 
 <div id="toast-bereich"></div>
 
-<script src="js/version.js?v=101"></script>
-<script src="js/noten.js?v=101"></script>
-<script src="js/editor.js?v=101"></script>
-<script src="js/audio.js?v=101"></script>
-<script src="js/vollbild.js?v=101"></script>
-<script src="js/uebemetronom.js?v=101"></script>
-<script src="js/neu.js?v=101"></script>
-<script src="js/spieler.js?v=101"></script>
-<script src="js/generator.js?v=101"></script>
-<script src="js/link.js?v=101"></script>
-<script src="js/vendor/lame.min.js?v=101"></script>
-<script src="js/export.js?v=101"></script>
-<script src="js/pdf.js?v=101"></script>
-<script src="js/druckvorschau.js?v=101"></script>
-<script src="js/app.js?v=101"></script>
-<script src="js/beat.js?v=101"></script>
-<script src="js/drumset.js?v=101"></script>
-<script src="js/eigene.js?v=101"></script>
-<script src="js/zaehlkern.js?v=101"></script>
-<script src="js/zaehlspiel.js?v=101"></script>
-<script src="js/spiele.js?v=101"></script>
-<script src="js/reiter.js?v=101"></script>
+<script src="js/version.js?v=102"></script>
+<script src="js/noten.js?v=102"></script>
+<script src="js/editor.js?v=102"></script>
+<script src="js/audio.js?v=102"></script>
+<script src="js/vollbild.js?v=102"></script>
+<script src="js/uebemetronom.js?v=102"></script>
+<script src="js/neu.js?v=102"></script>
+<script src="js/spieler.js?v=102"></script>
+<script src="js/generator.js?v=102"></script>
+<script src="js/link.js?v=102"></script>
+<script src="js/vendor/lame.min.js?v=102"></script>
+<script src="js/export.js?v=102"></script>
+<script src="js/pdf.js?v=102"></script>
+<script src="js/druckvorschau.js?v=102"></script>
+<script src="js/app.js?v=102"></script>
+<script src="js/beat.js?v=102"></script>
+<script src="js/drumset.js?v=102"></script>
+<script src="js/eigene.js?v=102"></script>
+<script src="js/zaehlkern.js?v=102"></script>
+<script src="js/zaehlspiel.js?v=102"></script>
+<script src="js/spiele.js?v=102"></script>
+<script src="js/reiter.js?v=102"></script>
 </body>
 </html>
